@@ -83,8 +83,9 @@ function MapUpdater({ center, activeId }: { center: [number, number], activeId: 
 
   useEffect(() => {
     if (activeId) {
-      // Zoom ke level 19 saat di-klik agar langsung terlihat jelas dari dekat
-      map.flyTo(center, 19, { animate: true, duration: 0.8 })
+      // PERUBAHAN DI SINI: Menggunakan panTo agar hanya bergeser ke tengah 
+      // tanpa mengubah/mereset zoom level pengguna saat ini.
+      map.panTo(center, { animate: true, duration: 0.6 })
     }
   }, [center, activeId, map])
 
@@ -114,14 +115,14 @@ export default function UmkmMap({ businesses, activeId, onMarkerClick }: UmkmMap
       <MapContainer 
         center={defaultCenter} 
         zoom={defaultZoom} 
-        maxZoom={21} /* <-- TAMBAHAN: Memungkinkan Zoom In lebih jauh */
+        maxZoom={21} /* Memungkinkan Zoom In jauh ke dalam */
         scrollWheelZoom={false} 
         className="h-full w-full z-0"
       >
         <TileLayer
           attribution='&copy; Google Maps'
           url="https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&apistyle=s.t%3A2%7Cp.v%3Aoff"
-          maxZoom={21} /* <-- TAMBAHAN: Memberi tahu sistem tile untuk memuat gambar resolusi lebih tinggi */
+          maxZoom={21}
         />
 
         {validBusinesses.map((b) => (

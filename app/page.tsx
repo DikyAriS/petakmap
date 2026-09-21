@@ -171,13 +171,13 @@ export default function Page() {
           onClick={() => setSelectedBusiness(null)}
         >
           <div 
-            className="bg-white/95 backdrop-blur-xl rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden animate-pop-in max-h-[85vh] flex flex-col border border-white"
+            className="bg-white/95 backdrop-blur-xl rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-[320px] sm:max-w-lg overflow-hidden animate-pop-in max-h-[85vh] flex flex-col border border-white"
             onClick={(e) => e.stopPropagation()} 
           >
             <div className="overflow-y-auto overflow-x-hidden w-full scrollbar-hide">
               
-              <div className={`h-48 sm:h-64 ${selectedBusiness.color} relative flex items-center justify-center shrink-0 overflow-hidden`}>
-                {/* RENDER GAMBAR JIKA ADA, ATAU RENDER IKON SEBAGAI FALLBACK */}
+              {/* HEADER GAMBAR */}
+              <div className={`h-28 sm:h-64 ${selectedBusiness.color} relative flex items-center justify-center shrink-0 overflow-hidden`}>
                 {selectedBusiness.image && selectedBusiness.image !== '-' ? (
                   <>
                     <img 
@@ -189,58 +189,60 @@ export default function Page() {
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
                   </>
                 ) : (
-                  <selectedBusiness.icon className="absolute -right-2 -bottom-2 size-32 sm:size-48 opacity-10 text-[#2f4b2e] transform rotate-12" />
+                  <selectedBusiness.icon className="absolute -right-2 -bottom-2 size-20 sm:size-48 opacity-10 text-[#2f4b2e] transform rotate-12" />
                 )}
 
                 <button 
-                  className="absolute top-3 right-3 sm:top-5 sm:right-5 bg-white/80 backdrop-blur-md hover:bg-white p-2 rounded-full shadow-md transition-all text-[#2f4b2e] hover:text-red-500 hover:scale-105 z-10" 
+                  className="absolute top-2.5 right-2.5 sm:top-5 sm:right-5 bg-white/80 backdrop-blur-md hover:bg-white p-1.5 sm:p-2 rounded-full shadow-sm transition-all text-[#2f4b2e] hover:text-red-500 z-10" 
                   onClick={() => setSelectedBusiness(null)}
                 >
                   <X className="size-4 sm:size-5" />
                 </button>
-                <div className="absolute left-4 sm:left-6 bottom-3 sm:bottom-5 bg-white/95 backdrop-blur-md px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-extrabold text-[#456342] shadow-md flex items-center gap-1.5 sm:gap-2 border border-white/50 z-10">
-                  <selectedBusiness.icon className="size-3.5 sm:size-4 text-[#d87545]" /> {selectedBusiness.category}
+                <div className="absolute left-3 sm:left-6 bottom-2.5 sm:bottom-5 bg-white/95 backdrop-blur-md px-2.5 py-1 sm:px-4 sm:py-2 rounded-md sm:rounded-xl text-[10px] sm:text-sm font-extrabold text-[#456342] shadow-sm flex items-center gap-1 sm:gap-2 border border-white/50 z-10">
+                  <selectedBusiness.icon className="size-3 sm:size-4 text-[#d87545]" /> {selectedBusiness.category}
                 </div>
               </div>
 
-              <div className="p-5 sm:p-8">
-                <h3 className="text-xl sm:text-3xl font-extrabold text-[#1e331d] mb-2 sm:mb-3 leading-tight tracking-tight">{selectedBusiness.name}</h3>
+              {/* KONTEN DETAIL: Deskripsi ditampilkan penuh (tanpa line-clamp) */}
+              <div className="px-4 py-4 sm:p-8">
+                <h3 className="text-[17px] sm:text-3xl font-extrabold text-[#1e331d] mb-1.5 sm:mb-3 leading-tight tracking-tight">{selectedBusiness.name}</h3>
 
-                <p className="text-[#556453] mb-4 sm:mb-6 leading-relaxed text-xs sm:text-base font-medium">
+                {/* BATASAN BARIS DIHAPUS DI SINI AGAR TEKS TERLIHAT SEMUA */}
+                <p className="text-[#556453] mb-3 sm:mb-6 leading-relaxed text-[12px] sm:text-base font-medium">
                   {selectedBusiness.description}
                 </p>
 
-                <div className="space-y-3 sm:space-y-4 bg-gray-50/50 rounded-xl sm:rounded-2xl p-4 sm:p-5 border border-gray-100/50 text-xs sm:text-base">
+                <div className="space-y-2 sm:space-y-4 bg-gray-50/50 rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-gray-100/50 text-[12px] sm:text-base">
                   {selectedBusiness.owner && selectedBusiness.owner !== '-' && (
-                    <div className="flex items-start gap-2.5 sm:gap-3">
-                      <div className="bg-white p-1.5 rounded-lg shadow-sm shrink-0"><User className="size-4 sm:size-4.5 text-[#5a8d59]" /></div>
-                      <span className="leading-snug pt-0.5 sm:pt-1">
+                    <div className="flex items-start gap-1.5 sm:gap-3">
+                      <div className="bg-white p-1 sm:p-1.5 rounded-md sm:rounded-lg shadow-sm shrink-0"><User className="size-3.5 sm:size-4.5 text-[#5a8d59]" /></div>
+                      <span className="leading-tight pt-0.5 sm:pt-1">
                         <span className="font-bold text-gray-800">Pemilik: </span> 
                         <span className="text-gray-600 font-medium">{selectedBusiness.owner}</span>
                       </span>
                     </div>
                   )}
                   {selectedBusiness.since && selectedBusiness.since !== '-' && (
-                    <div className="flex items-start gap-2.5 sm:gap-3">
-                      <div className="bg-white p-1.5 rounded-lg shadow-sm shrink-0"><Calendar className="size-4 sm:size-4.5 text-[#5a8d59]" /></div>
-                      <span className="leading-snug pt-0.5 sm:pt-1">
+                    <div className="flex items-start gap-1.5 sm:gap-3">
+                      <div className="bg-white p-1 sm:p-1.5 rounded-md sm:rounded-lg shadow-sm shrink-0"><Calendar className="size-3.5 sm:size-4.5 text-[#5a8d59]" /></div>
+                      <span className="leading-tight pt-0.5 sm:pt-1">
                         <span className="font-bold text-gray-800">Berdiri Sejak: </span> 
                         <span className="text-gray-600 font-medium">{selectedBusiness.since}</span>
                       </span>
                     </div>
                   )}
-                  <div className="flex items-start gap-2.5 sm:gap-3">
-                    <div className="bg-white p-1.5 rounded-lg shadow-sm shrink-0"><MapPin className="size-4 sm:size-4.5 text-[#d87545]" /></div>
-                    <span className="leading-snug pt-0.5 sm:pt-1 font-medium text-gray-600">{selectedBusiness.location}</span>
+                  <div className="flex items-start gap-1.5 sm:gap-3">
+                    <div className="bg-white p-1 sm:p-1.5 rounded-md sm:rounded-lg shadow-sm shrink-0"><MapPin className="size-3.5 sm:size-4.5 text-[#d87545]" /></div>
+                    <span className="leading-tight pt-0.5 sm:pt-1 font-medium text-gray-600">{selectedBusiness.location}</span>
                   </div>
-                  <div className="flex items-start gap-2.5 sm:gap-3">
-                    <div className="bg-white p-1.5 rounded-lg shadow-sm shrink-0"><Clock3 className="size-4 sm:size-4.5 text-[#5a8d59]" /></div>
-                    <span className="leading-snug pt-0.5 sm:pt-1 font-medium text-gray-600">{selectedBusiness.hours}</span>
+                  <div className="flex items-start gap-1.5 sm:gap-3">
+                    <div className="bg-white p-1 sm:p-1.5 rounded-md sm:rounded-lg shadow-sm shrink-0"><Clock3 className="size-3.5 sm:size-4.5 text-[#5a8d59]" /></div>
+                    <span className="leading-tight pt-0.5 sm:pt-1 font-medium text-gray-600">{selectedBusiness.hours}</span>
                   </div>
                   {selectedBusiness.socialMedia && selectedBusiness.socialMedia !== '-' && (
-                    <div className="flex items-start gap-2.5 sm:gap-3">
-                      <div className="bg-white p-1.5 rounded-lg shadow-sm shrink-0"><AtSign className="size-4 sm:size-4.5 text-[#5a8d59]" /></div>
-                      <span className="leading-snug pt-0.5 sm:pt-1">
+                    <div className="flex items-start gap-1.5 sm:gap-3">
+                      <div className="bg-white p-1 sm:p-1.5 rounded-md sm:rounded-lg shadow-sm shrink-0"><AtSign className="size-3.5 sm:size-4.5 text-[#5a8d59]" /></div>
+                      <span className="leading-tight pt-0.5 sm:pt-1">
                         <span className="font-bold text-gray-800">Sosial Media: </span>
                         <span className="text-gray-600 font-medium">{selectedBusiness.socialMedia}</span>
                       </span>
@@ -248,12 +250,12 @@ export default function Page() {
                   )}
                 </div>
 
-                <div className="mt-5 sm:mt-8 pt-4 sm:pt-6 border-t border-gray-100 flex flex-col sm:flex-row gap-3">
+                <div className="mt-4 sm:mt-8 pt-3 sm:pt-6 border-t border-gray-100 flex flex-col sm:flex-row gap-2">
                   <a 
                     href={`https://wa.me/62${selectedBusiness.phone.replace(/^0+/, '')}`} 
                     target="_blank" 
                     rel="noreferrer" 
-                    className="animate-soft-pulse flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-[#5a8d59] to-[#456342] text-white py-3 sm:py-4 rounded-xl sm:rounded-2xl font-bold hover:shadow-[0_8px_25px_rgba(90,141,89,0.4)] transition-all active:scale-[0.98] text-sm sm:text-base"
+                    className="animate-soft-pulse flex-1 flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#5a8d59] to-[#456342] text-white py-2.5 sm:py-4 rounded-xl sm:rounded-2xl font-bold hover:shadow-[0_8px_25px_rgba(90,141,89,0.4)] transition-all active:scale-[0.98] text-[13px] sm:text-base"
                   >
                     <MessageCircle className="size-4 sm:size-5" /> Hubungi via WhatsApp
                   </a>
@@ -540,7 +542,8 @@ export default function Page() {
                 </li>
                 <li className="flex items-center gap-3">
                   <MessageCircle className="size-5 shrink-0 text-[#80b17e]" />
-                  <a href="https://wa.me/6281234567890" className="hover:text-white transition-colors">+62 812-3456-7890</a>
+                  <a href="https://wa.me/6281234
+                  w567890" className="hover:text-white transition-colors">+62 812-3456-7890</a>
                 </li>
               </ul>
             </div>

@@ -32,7 +32,7 @@ export const businesses = [
     socialMedia: '-',
     description: 'Seblak Cha.nawa merupakan UMKM yang bergerak di bidang makanan cepat saji dan berdiri sejak tahun 2022. Usaha ini bermula dari seblak yang pada saat itu menjadi salah satu menu yang populer dan banyak digemari oleh masyarakat.',
     location: 'Jl. Kediri No.12, RT./RW/RW.007/003, Petak, Kec. Bagor, Kabupaten Nganjuk, Jawa Timur 64461',
-    hours: 'Sementara Masih Tutup',
+    hours: '-',
     phone: '081326042266',
     image: '/images/seblak-chanawa.jpg',
     color: 'bg-[#dce9d7]',
