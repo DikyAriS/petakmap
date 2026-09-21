@@ -83,9 +83,16 @@ function MapUpdater({ center, activeId }: { center: [number, number], activeId: 
 
   useEffect(() => {
     if (activeId) {
-      // PERUBAHAN DI SINI: Menggunakan panTo agar hanya bergeser ke tengah 
-      // tanpa mengubah/mereset zoom level pengguna saat ini.
-      map.panTo(center, { animate: true, duration: 0.6 })
+      // Letakkan marker sedikit di bawah titik tengah agar popup yang muncul
+      // di atas marker selalu memiliki ruang cukup untuk terlihat sepenuhnya.
+      const zoom = map.getZoom()
+      const markerPoint = map.project(center, zoom)
+      const popupSafeCenter = map.unproject(
+        L.point(markerPoint.x, markerPoint.y - 120),
+        zoom
+      )
+
+      map.panTo(popupSafeCenter, { animate: true, duration: 0.6 })
     }
   }, [center, activeId, map])
 
@@ -135,8 +142,7 @@ export default function UmkmMap({ businesses, activeId, onMarkerClick }: UmkmMap
             }}
           >
             <Popup>
-              {/* DESAIN POPUP BARU: Hanya Gambar dan Nama UMKM */}
-              <div className="font-sans w-[150px] flex flex-col items-center text-center pb-1">
+              <div className="font-sans w-[180px] flex flex-col items-center text-center pb-1">
                 {b.image && b.image !== '-' ? (
                   <div className="w-full h-[100px] mb-2 rounded-xl overflow-hidden shadow-sm border border-gray-100">
                     <img 
@@ -151,9 +157,45 @@ export default function UmkmMap({ businesses, activeId, onMarkerClick }: UmkmMap
                     <span className="text-xs font-semibold text-[#456342] opacity-70">Tanpa Foto</span>
                   </div>
                 )}
-                <strong className="block text-[#1e331d] text-[14px] leading-tight font-extrabold px-1">
+                <strong className="block text-[#1e331d] text-[14px] leading-tight font-extrabold px-1 line-clamp-2">
                   {b.name}
                 </strong>
+
+                <div className="mt-3 grid w-full grid-cols-2 gap-2 px-0.5" onClick={(e) => e.stopPropagation()}>
+                  <a
+                    href={b.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${b.name} ${b.location}`)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`Navigasi ke ${b.name}`}
+                    className="group flex min-w-0 items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2 py-2 text-[11px] font-bold text-blue-700 transition-all hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-600 hover:text-white hover:shadow-[0_5px_12px_rgba(37,99,235,0.25)]"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="size-3.5 shrink-0" aria-hidden="true">
+                      <path d="m22 2-7 20-4-9-9-4Z" />
+                      <path d="M22 2 11 13" />
+                    </svg>
+                    <span>Navigasi</span>
+                  </a>
+
+                  {b.phone && b.phone !== '-' ? (
+                    <a
+                      href={`https://wa.me/62${String(b.phone).replace(/^0+/, '')}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Hubungi ${b.name} via WhatsApp`}
+                      className="group flex min-w-0 items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-2 text-[11px] font-bold text-emerald-700 transition-all hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-emerald-600 hover:text-white hover:shadow-[0_5px_12px_rgba(5,150,105,0.25)]"
+                    >
+                      <svg viewBox="0 0 24 24" fill="currentColor" className="size-3.5 shrink-0" aria-hidden="true">
+                        <path d="M12 2a10 10 0 0 0-8.65 15l-1.1 4 4.1-1.08A10 10 0 1 0 12 2Zm5.82 14.08c-.24.68-1.38 1.25-1.91 1.33-.5.08-1.13.12-1.82-.11-.42-.14-.96-.32-1.65-.62-2.9-1.25-4.79-4.17-4.94-4.37-.15-.2-1.18-1.57-1.18-3s.74-2.13 1-2.42c.27-.3.58-.37.78-.37h.56c.18 0 .42-.07.66.5.24.57.82 1.99.9 2.14.08.15.13.33.02.53-.1.2-.16.33-.32.5-.16.18-.34.39-.48.52-.16.16-.33.33-.14.65.2.33.88 1.45 1.88 2.35 1.3 1.16 2.4 1.53 2.74 1.7.33.16.53.14.72-.08.2-.23.82-.96 1.04-1.3.22-.32.45-.27.76-.16.31.1 1.97.93 2.3 1.1.34.17.56.25.64.4.08.16.08.9-.16 1.58Z" />
+                      </svg>
+                      <span>Hubungi</span>
+                    </a>
+                  ) : (
+                    <span className="flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-2 py-2 text-[11px] font-bold text-gray-400" title="Nomor WhatsApp belum tersedia">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-3.5 shrink-0" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 0 1 4 11.5 8.5 8.5 0 0 1 8.7 3.9 8.4 8.4 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8v.5Z" /></svg>
+                      <span>Hubungi</span>
+                    </span>
+                  )}
+                </div>
               </div>
             </Popup>
           </Marker>

@@ -1,12 +1,13 @@
 'use client'
 
-import { useMemo, useState, useEffect } from 'react'
+import { useMemo, useState, useEffect, useLayoutEffect, useRef } from 'react'
 import dynamic from 'next/dynamic'
 import {
   Clock3,
   ExternalLink,
   Leaf,
   MapPin,
+  Navigation,
   Menu,
   MessageCircle,
   Search,
@@ -71,6 +72,8 @@ export default function Page() {
   const [searchQuery, setSearchQuery] = useState('')
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [selectedBusiness, setSelectedBusiness] = useState<any | null>(null)
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false)
+  const shouldFocusCatalogEnd = useRef(false)
 
   const INITIAL_VISIBLE_COUNT = 6
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT)
@@ -104,18 +107,30 @@ export default function Page() {
     setVisibleCount(INITIAL_VISIBLE_COUNT)
   }, [activeCategory, searchQuery])
 
+  useEffect(() => {
+    setIsDescriptionExpanded(false)
+  }, [selectedBusiness?.id])
+
+  useLayoutEffect(() => {
+    if (!shouldFocusCatalogEnd.current) return
+
+    shouldFocusCatalogEnd.current = false
+    const target = document.getElementById('action-button-container')
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'end' })
+  }, [visibleCount])
+
   const displayedBusinesses = filteredBusinesses.slice(0, visibleCount)
   const hasMore = visibleCount < filteredBusinesses.length
   const canCollapse = visibleCount >= filteredBusinesses.length && filteredBusinesses.length > INITIAL_VISIBLE_COUNT
   const totalCategories = categories.filter(c => c !== 'Semua').length
+  const selectedDescription = selectedBusiness?.description ?? ''
+  const firstDescriptionSentence = selectedDescription.match(/^.*?[.!?](?:\s|$)/)?.[0].trim() || selectedDescription
+  const hasMoreDescription = firstDescriptionSentence.length < selectedDescription.length
 
   const handleShowMore = () => setVisibleCount(filteredBusinesses.length)
   const handleShowLess = () => {
+    shouldFocusCatalogEnd.current = true
     setVisibleCount(INITIAL_VISIBLE_COUNT)
-    setTimeout(() => {
-      const target = document.getElementById('action-button-container')
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'end' })
-    }, 50)
   }
 
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -171,10 +186,10 @@ export default function Page() {
           onClick={() => setSelectedBusiness(null)}
         >
           <div 
-            className="bg-white/95 backdrop-blur-xl rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-[320px] sm:max-w-lg overflow-hidden animate-pop-in max-h-[85vh] flex flex-col border border-white"
+            className="bg-white/95 backdrop-blur-xl rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-[320px] sm:max-w-lg overflow-hidden animate-pop-in border border-white"
             onClick={(e) => e.stopPropagation()} 
           >
-            <div className="overflow-y-auto overflow-x-hidden w-full scrollbar-hide">
+            <div className="w-full">
               
               {/* HEADER GAMBAR */}
               <div className={`h-28 sm:h-64 ${selectedBusiness.color} relative flex items-center justify-center shrink-0 overflow-hidden`}>
@@ -203,13 +218,21 @@ export default function Page() {
                 </div>
               </div>
 
-              {/* KONTEN DETAIL: Deskripsi ditampilkan penuh (tanpa line-clamp) */}
+              {/* KONTEN DETAIL */}
               <div className="px-4 py-4 sm:p-8">
                 <h3 className="text-[17px] sm:text-3xl font-extrabold text-[#1e331d] mb-1.5 sm:mb-3 leading-tight tracking-tight">{selectedBusiness.name}</h3>
 
-                {/* BATASAN BARIS DIHAPUS DI SINI AGAR TEKS TERLIHAT SEMUA */}
                 <p className="text-[#556453] mb-3 sm:mb-6 leading-relaxed text-[12px] sm:text-base font-medium">
-                  {selectedBusiness.description}
+                  {isDescriptionExpanded ? selectedDescription : firstDescriptionSentence}
+                  {hasMoreDescription && (
+                    <button
+                      type="button"
+                      onClick={() => setIsDescriptionExpanded((expanded) => !expanded)}
+                      className="ml-1 inline text-[11px] sm:text-sm font-semibold text-blue-600 hover:text-blue-700 transition-colors"
+                    >
+                      {isDescriptionExpanded ? 'Tampilkan sedikit' : 'Tampilkan selengkapnya'}
+                    </button>
+                  )}
                 </p>
 
                 <div className="space-y-2 sm:space-y-4 bg-gray-50/50 rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-gray-100/50 text-[12px] sm:text-base">
@@ -370,7 +393,7 @@ export default function Page() {
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="grid grid-cols-2 gap-3 sm:gap-6">
                 {displayedBusinesses.map((business, index) => {
                   const Icon = business.icon
                   const isHovered = hoveredId === business.id
@@ -387,12 +410,12 @@ export default function Page() {
                       onClick={() => setActiveId(business.id)}
                       onMouseEnter={() => setHoveredId(business.id)}
                       onMouseLeave={() => setHoveredId(null)}
-                      className={`animate-pop-in group rounded-[2rem] border transition-all duration-500 overflow-hidden bg-white/80 backdrop-blur-md cursor-pointer ${
+                      className={`animate-pop-in group aspect-square sm:aspect-auto rounded-2xl sm:rounded-[2rem] border transition-all duration-500 overflow-hidden bg-white/80 backdrop-blur-md cursor-pointer ${
                         isActiveVisual ? 'border-[#5a8d59]/50 shadow-[0_20px_50px_-12px_rgba(90,141,89,0.2)] -translate-y-2' : 'border-white hover:border-[#5a8d59]/30 shadow-[0_8px_30px_rgba(0,0,0,0.03)] hover:shadow-[0_20px_40px_-10px_rgba(47,75,46,0.12)] hover:-translate-y-1'
                       }`}
                       style={{ animationDelay: `${delay}ms` }}
                     >
-                      <div className={`h-36 ${business.color} flex items-center justify-center relative overflow-hidden`}>
+                      <div className={`h-[42%] sm:h-36 shrink-0 ${business.color} flex items-center justify-center relative overflow-hidden`}>
                         {/* RENDER GAMBAR JIKA ADA, ATAU RENDER IKON SEBAGAI FALLBACK */}
                         {business.image && business.image !== '-' ? (
                           <>
@@ -408,20 +431,20 @@ export default function Page() {
                           <Icon className="size-14 opacity-10 text-[#1e331d] absolute -right-2 -bottom-2 transition-transform duration-700 ease-out group-hover:scale-150 group-hover:rotate-[20deg]" />
                         )}
 
-                        <div className="absolute left-4 top-4 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl text-xs font-extrabold text-[#456342] shadow-sm flex items-center gap-1.5 border border-white/50 z-10">
-                          <Icon className="size-3.5 text-[#d87545]" /> {business.category}
+                        <div className="absolute left-2 top-2 sm:left-4 sm:top-4 bg-white/95 backdrop-blur-md px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-extrabold text-[#456342] shadow-sm flex items-center gap-1 sm:gap-1.5 border border-white/50 z-10 max-w-[calc(100%-1rem)]">
+                          <Icon className="size-3 sm:size-3.5 shrink-0 text-[#d87545]" /> <span className="truncate">{business.category}</span>
                         </div>
                       </div>
 
-                      <div className="p-6">
-                        <h3 className="font-extrabold text-[#1e331d] text-xl tracking-tight leading-tight mb-2 group-hover:text-[#5a8d59] transition-colors">
+                      <div className="p-3 sm:p-6 flex flex-col min-h-0 h-[58%] sm:h-auto">
+                        <h3 className="font-extrabold text-[#1e331d] text-sm sm:text-xl tracking-tight leading-tight line-clamp-2 sm:mb-2 group-hover:text-[#5a8d59] transition-colors">
                           {business.name}
                         </h3>
-                        <p className="text-[#6b7b69] text-sm line-clamp-2 mb-5 h-10 font-medium">
+                        <p className="hidden sm:block text-[#6b7b69] text-sm line-clamp-2 mb-5 h-10 font-medium">
                           {business.description}
                         </p>
 
-                        <div className="space-y-2.5 text-sm font-medium text-[#556453] bg-gray-50/50 p-3 rounded-2xl border border-gray-100/50">
+                        <div className="hidden sm:block space-y-2.5 text-sm font-medium text-[#556453] bg-gray-50/50 p-3 rounded-2xl border border-gray-100/50">
                           <div className="flex items-start gap-2.5">
                             <MapPin className="size-4 shrink-0 text-[#d87545] mt-0.5" />
                             <span className="line-clamp-1">{business.location}</span>
@@ -432,18 +455,22 @@ export default function Page() {
                           </div>
                         </div>
 
-                        <div className="mt-5 pt-5 border-t border-gray-100 flex items-center justify-between" onClick={(e) => e.stopPropagation()}>
+                        <div className="mt-auto pt-2 sm:mt-5 sm:pt-5 border-t-0 sm:border-t border-gray-100 flex items-center justify-end gap-2 sm:justify-between sm:gap-0" onClick={(e) => e.stopPropagation()}>
                           <a 
-                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(business.name + ' ' + business.location)}`} 
+                            href={business.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(business.name + ' ' + business.location)}`}
                             target="_blank" 
                             rel="noreferrer" 
-                            className="text-[#d87545] font-bold text-sm flex items-center gap-1.5 hover:text-[#b75c36] transition-colors bg-[#d87545]/10 px-3 py-1.5 rounded-lg hover:bg-[#d87545]/20"
+                            aria-label={`Navigasi ke ${business.name}`}
+                            title="Navigasi"
+                            className="size-8 sm:w-auto sm:h-auto flex shrink-0 items-center justify-center text-[#d87545] font-bold text-xs sm:text-sm sm:gap-1.5 hover:text-[#b75c36] transition-colors bg-[#d87545]/10 sm:px-3 sm:py-1.5 rounded-lg hover:bg-[#d87545]/20"
                           >
-                            <MapPin className="size-4" /> Navigasi
+                            <Navigation className="size-4 sm:hidden" />
+                            <MapPin className="hidden sm:block size-4" />
+                            <span className="hidden sm:inline">Navigasi</span>
                           </a>
                           <button 
                             onClick={() => setSelectedBusiness(business)}
-                            className="bg-[#5a8d59] text-white px-4 py-1.5 rounded-lg font-bold text-sm hover:bg-[#456342] transition-all shadow-sm hover:shadow-md group-hover:scale-105"
+                            className="bg-[#5a8d59] text-white px-2.5 py-1 sm:px-4 sm:py-1.5 rounded-lg font-bold text-xs sm:text-sm hover:bg-[#456342] transition-all shadow-sm hover:shadow-md group-hover:scale-105"
                           >
                             Detail
                           </button>
