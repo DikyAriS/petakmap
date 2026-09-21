@@ -213,9 +213,6 @@ export default function Page() {
                 >
                   <X className="size-4 sm:size-5" />
                 </button>
-                <div className="absolute left-3 sm:left-6 bottom-2.5 sm:bottom-5 bg-white/95 backdrop-blur-md px-2.5 py-1 sm:px-4 sm:py-2 rounded-md sm:rounded-xl text-[10px] sm:text-sm font-extrabold text-[#456342] shadow-sm flex items-center gap-1 sm:gap-2 border border-white/50 z-10">
-                  <selectedBusiness.icon className="size-3 sm:size-4 text-[#d87545]" /> {selectedBusiness.category}
-                </div>
               </div>
 
               {/* KONTEN DETAIL */}
@@ -431,9 +428,6 @@ export default function Page() {
                           <Icon className="size-14 opacity-10 text-[#1e331d] absolute -right-2 -bottom-2 transition-transform duration-700 ease-out group-hover:scale-150 group-hover:rotate-[20deg]" />
                         )}
 
-                        <div className="absolute left-2 top-2 sm:left-4 sm:top-4 bg-white/95 backdrop-blur-md px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-extrabold text-[#456342] shadow-sm flex items-center gap-1 sm:gap-1.5 border border-white/50 z-10 max-w-[calc(100%-1rem)]">
-                          <Icon className="size-3 sm:size-3.5 shrink-0 text-[#d87545]" /> <span className="truncate">{business.category}</span>
-                        </div>
                       </div>
 
                       <div className="p-3 sm:p-6 flex flex-col min-h-0 h-[58%] sm:h-auto">
